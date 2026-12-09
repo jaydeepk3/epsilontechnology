@@ -7,16 +7,16 @@
   --font-sans: var(--font-inter);
   --font-heading: var(--font-outfit);
 
-  --color-primary: #0284c7;
-  /* Sky 600 */
+  --color-primary: #ea580c;
+  /* Epsilon Orange 600 */
   --color-primary-foreground: #ffffff;
 
-  --color-secondary: #0ea5e9;
-  /* Sky 500 */
+  --color-secondary: #0b1f3a;
+  /* Epsilon Navy */
   --color-secondary-foreground: #ffffff;
 
-  --color-accent: #10b981;
-  /* Emerald 500 */
+  --color-accent: #f97316;
+  /* Epsilon Orange 500 */
   --color-accent-foreground: #ffffff;
 
   --color-background: #ffffff;

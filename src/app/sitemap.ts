@@ -45,6 +45,74 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
         priority: 0.9,
     },
 
+    // Growth Systems, Products, Pricing & Commercial Pages
+    {
+        url: 'https://epsilon-technology.com/customer-acquisition-system/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.95,
+    },
+    {
+        url: 'https://epsilon-technology.com/digital-marketing-services/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/seo-aeo/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/local-business-growth/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/ecommerce-growth/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/business-automation/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/autoreplyhub/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.95,
+    },
+    {
+        url: 'https://epsilon-technology.com/custom-saas-development/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/white-label/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.9,
+    },
+    {
+        url: 'https://epsilon-technology.com/pricing/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.95,
+    },
+    {
+        url: 'https://epsilon-technology.com/growth-assessment/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.95,
+    },
+
     // Services & IT Solutions
     {
         url: 'https://epsilon-technology.com/it-services/',
