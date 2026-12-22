@@ -112,6 +112,12 @@ const STATIC_ROUTES: MetadataRoute.Sitemap = [
         changeFrequency: 'weekly',
         priority: 0.95,
     },
+    {
+        url: 'https://epsilon-technology.com/ai-growth-session/',
+        lastModified: STABLE_DATE,
+        changeFrequency: 'weekly',
+        priority: 0.95,
+    },
 
     // Services & IT Solutions
     {

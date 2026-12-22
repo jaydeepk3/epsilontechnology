@@ -54,6 +54,7 @@ const footerLinks = [
     title: 'Company',
     links: [
       { label: 'About Us', href: '/about-us/' },
+      { label: 'AI Growth Session (Junagadh)', href: '/ai-growth-session/' },
       { label: 'Case Studies', href: '/portfolio/' },
       { label: 'Growth Assessment', href: '/growth-assessment/' },
       { label: 'UAE & Global Services', href: '/uae/' },

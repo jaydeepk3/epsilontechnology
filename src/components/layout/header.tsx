@@ -26,6 +26,7 @@ import {
   KeyRound,
   ArrowRight,
   Workflow,
+  Sparkles,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -71,6 +72,13 @@ const growthSolutions: DropdownItem[] = [
     href: '/ecommerce-growth/',
     icon: ShoppingCart,
     desc: 'Store conversion optimization, ads & retention automation',
+  },
+  {
+    name: 'AI Growth Session (Junagadh)',
+    href: '/ai-growth-session/',
+    icon: Sparkles,
+    desc: 'Live workshop: Meta Ads, AI, WhatsApp Chatbot & Automation',
+    badge: '23 Jan',
   },
 ];
 
@@ -362,13 +370,26 @@ export function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden xl:flex items-center gap-5">
+        <nav className="hidden xl:flex items-center gap-3.5 2xl:gap-5">
           <NavDropdown label="Growth Solutions" items={growthSolutions} textColor={textColor} wide />
           <NavDropdown label="Development" items={developmentServices} textColor={textColor} wide />
           <NavDropdown label="Products" items={productsMenu} textColor={textColor} />
           <NavDropdown label="White Label" items={whiteLabelMenu} textColor={textColor} />
           <NavDropdown label="Industries" items={industriesMenu} textColor={textColor} />
 
+          <Link
+            href="/ai-growth-session/"
+            className={`inline-flex items-center gap-1.5 font-bold text-[12.5px] tracking-wide whitespace-nowrap transition-colors px-2.5 py-1 rounded-full border ${
+              pathname?.startsWith('/ai-growth-session')
+                ? 'bg-orange-600 text-white border-orange-600'
+                : !isScrolled && isDarkHero
+                ? 'bg-orange-500/20 text-orange-200 border-orange-400/40 hover:bg-orange-500 hover:text-white'
+                : 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-600 hover:text-white hover:border-orange-600'
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
+            AI Session
+          </Link>
           <Link
             href="/portfolio/"
             className={`font-semibold text-[13px] tracking-wide whitespace-nowrap transition-colors ${
@@ -495,6 +516,20 @@ export function Header() {
                 onToggle={() => toggleMobileSection('industries')}
                 onNavigate={() => setMobileMenuOpen(false)}
               />
+
+              <Link
+                href="/ai-growth-session/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#0b1f3a] to-[#13325b] text-white font-bold text-sm flex items-center justify-between gap-2 shadow-sm"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles size={16} className="text-orange-400 shrink-0" />
+                  AI Growth Session (Junagadh)
+                </span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500 text-white shrink-0">
+                  23 Jan
+                </span>
+              </Link>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 {[
