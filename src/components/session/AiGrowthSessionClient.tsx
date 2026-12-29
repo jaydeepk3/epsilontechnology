@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import {
   CheckCircle2,
@@ -18,6 +18,9 @@ import {
   Clock,
   Zap,
   Award,
+  Play,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { BRAND } from '@/config/site';
 import { trackConversionEvent } from '@/lib/tracking';
@@ -34,24 +37,36 @@ const AGENDA_ITEMS = [
   },
   {
     num: '02',
+    tag: 'GMB • SEO • AEO',
+    title: 'Google My Business, SEO અને AEO દ્વારા organic ગ્રાહકો કેવી રીતે મેળવવા?',
+    detail: 'Google Maps ranking, local SEO અને ChatGPT / AI search (AEO) માં તમારો business top પર આવે તેવી practical strategy.',
+  },
+  {
+    num: '03',
     tag: 'Practical AI',
     title: 'AIનો તમારા ધંધામાં પ્રેક્ટિકલ ઉપયોગ કેવી રીતે કરવો?',
     detail: 'Content, sales replies, competitor research અને daily decision-making માં ChatGPT / Gemini નો real workflow.',
   },
   {
-    num: '03',
+    num: '04',
+    tag: 'Create Agent',
+    title: 'Create Agent: તમારા બિઝનેસ માટે Custom AI Agent કેવી રીતે બનાવવો?',
+    detail: 'Leads, customer support અને repetitive daily tasks જાતે handle કરે તેવો no-code AI Agent step-by-step બનાવતા શીખો.',
+  },
+  {
+    num: '05',
     tag: 'WhatsApp AI',
     title: 'WhatsApp AI Chatbot દ્વારા 24 કલાક ગ્રાહકોને જવાબ કેવી રીતે આપવા?',
     detail: 'રાત્રે 11 વાગ્યે આવતી enquiry પણ instant respond, qualify અને CRM માં automatically save થાય તેવું setup.',
   },
   {
-    num: '04',
+    num: '06',
     tag: 'Automation',
     title: 'Automation દ્વારા સમય બચાવી ધંધો કેવી રીતે વધારવો?',
     detail: 'Manual follow-ups, spreadsheet chaos અને missed leads દૂર કરીને repeatable sales pipeline બનાવો.',
   },
   {
-    num: '05',
+    num: '07',
     tag: 'Live Demo',
     title: 'Live Demo અને તમારા સવાલોના જવાબ.',
     detail: 'Real working systems નું live demonstration + તમારા business માટે direct Q&A session.',
@@ -71,6 +86,73 @@ const TRUST_LOGOS = [
   { name: 'Enicet Bathware', src: '/clientlogo/enicet.webp' },
   { name: 'Windson Solar', src: '/clientlogo/windson_solar.webp' },
   { name: 'Dharti Agro', src: '/clientlogo/dhartiagro.webp' },
+];
+
+type ReviewVideo = {
+  id: string;
+  platform: 'youtube' | 'instagram';
+  label: string;
+  embedUrl: string;
+  sourceUrl: string;
+  thumbnailUrl?: string;
+};
+
+const REVIEW_VIDEOS: ReviewVideo[] = [
+  {
+    id: 'WgWL0rA_y9A',
+    platform: 'youtube',
+    label: 'Client Review 01',
+    embedUrl:
+      'https://www.youtube.com/embed/WgWL0rA_y9A?rel=0&playsinline=1&autoplay=1&enablejsapi=1',
+    sourceUrl: 'https://youtube.com/shorts/WgWL0rA_y9A',
+    thumbnailUrl: 'https://i.ytimg.com/vi/WgWL0rA_y9A/hqdefault.jpg',
+  },
+  {
+    id: 'vvrbX3GmOsM',
+    platform: 'youtube',
+    label: 'Client Review 02',
+    embedUrl:
+      'https://www.youtube.com/embed/vvrbX3GmOsM?rel=0&playsinline=1&autoplay=1&enablejsapi=1',
+    sourceUrl: 'https://youtube.com/shorts/vvrbX3GmOsM',
+    thumbnailUrl: 'https://i.ytimg.com/vi/vvrbX3GmOsM/hqdefault.jpg',
+  },
+  {
+    id: '7WOBASECbNU',
+    platform: 'youtube',
+    label: 'Client Review 03',
+    embedUrl:
+      'https://www.youtube.com/embed/7WOBASECbNU?rel=0&playsinline=1&autoplay=1&enablejsapi=1',
+    sourceUrl: 'https://youtube.com/shorts/7WOBASECbNU',
+    thumbnailUrl: 'https://i.ytimg.com/vi/7WOBASECbNU/hqdefault.jpg',
+  },
+  {
+    id: 'DhQH49VoqbC',
+    platform: 'instagram',
+    label: 'Client Review 04',
+    embedUrl: 'https://www.instagram.com/reel/DhQH49VoqbC/embed',
+    sourceUrl: 'https://www.instagram.com/reel/DhQH49VoqbC/',
+  },
+  {
+    id: 'DZ65VRWxQbZ',
+    platform: 'instagram',
+    label: 'Client Review 05',
+    embedUrl: 'https://www.instagram.com/reel/DZ65VRWxQbZ/embed',
+    sourceUrl: 'https://www.instagram.com/reel/DZ65VRWxQbZ/',
+  },
+  {
+    id: 'DZxITQLzYDj',
+    platform: 'instagram',
+    label: 'Client Review 06',
+    embedUrl: 'https://www.instagram.com/reel/DZxITQLzYDj/embed',
+    sourceUrl: 'https://www.instagram.com/reel/DZxITQLzYDj/',
+  },
+  {
+    id: 'DaQbftaoOVC',
+    platform: 'instagram',
+    label: 'Client Review 07',
+    embedUrl: 'https://www.instagram.com/reel/DaQbftaoOVC/embed',
+    sourceUrl: 'https://www.instagram.com/reel/DaQbftaoOVC/',
+  },
 ];
 
 const BARCODE_WIDTHS = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 3, 2, 1, 2, 1, 3, 1, 2, 2, 1, 1, 3, 2, 1, 2];
@@ -110,6 +192,73 @@ function TicketBarcode() {
   );
 }
 
+declare global {
+  interface Window {
+    instgrm?: {
+      Embeds: {
+        process: () => void;
+      };
+    };
+  }
+}
+
+function InstagramReelEmbed({ sourceUrl, label }: { sourceUrl: string; label: string }) {
+  useEffect(() => {
+    const processEmbeds = () => {
+      window.instgrm?.Embeds.process();
+    };
+
+    const existingScript = document.getElementById(
+      'instagram-embed-script'
+    ) as HTMLScriptElement | null;
+    if (existingScript) {
+      if (window.instgrm) {
+        processEmbeds();
+      } else {
+        existingScript.addEventListener('load', processEmbeds, { once: true });
+      }
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.id = 'instagram-embed-script';
+    script.src = 'https://www.instagram.com/embed.js';
+    script.async = true;
+    script.onload = processEmbeds;
+    document.body.appendChild(script);
+  }, []);
+
+  const permalink = `${sourceUrl}${
+    sourceUrl.includes('?') ? '&' : '?'
+  }utm_source=ig_embed&utm_campaign=loading`;
+
+  return (
+    <div className="w-full min-h-[460px] bg-white flex items-center justify-center">
+      <blockquote
+        className="instagram-media"
+        data-instgrm-permalink={permalink}
+        data-instgrm-version="14"
+        aria-label={label}
+        style={{
+          background: '#FFFFFF',
+          border: 0,
+          borderRadius: '16px',
+          boxShadow: 'none',
+          margin: '0 auto',
+          maxWidth: '100%',
+          minWidth: 0,
+          padding: 0,
+          width: '100%',
+        }}
+      >
+        <div className="w-full h-[460px] flex items-center justify-center bg-slate-50">
+          <Loader2 size={24} className="animate-spin text-[#EA580C]" />
+        </div>
+      </blockquote>
+    </div>
+  );
+}
+
 const GUJ_HEADING_STYLE = {
   fontFamily: 'var(--font-gujarati), var(--font-outfit), sans-serif',
 };
@@ -132,6 +281,199 @@ export function AiGrowthSessionClient({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState<RegistrationResult | null>(null);
+  const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(null);
+  const [loadedYouTubeId, setLoadedYouTubeId] = useState<string | null>(null);
+  const [igReloadKeys, setIgReloadKeys] = useState<Record<string, number>>({});
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [maxSlide, setMaxSlide] = useState(REVIEW_VIDEOS.length - 1);
+  const [isDraggingSlider, setIsDraggingSlider] = useState(false);
+  const reviewsScrollRef = useRef<HTMLDivElement>(null);
+  const youtubeRevealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastActiveVideoRef = useRef<{ id: string; platform: 'youtube' | 'instagram' } | null>(null);
+  const ytIframeRefs = useRef<Record<string, HTMLIFrameElement | null>>({});
+  const dragStateRef = useRef({
+    isDown: false,
+    startX: 0,
+    startScrollLeft: 0,
+    hasDragged: false,
+  });
+
+  const pauseYouTubeIframe = useCallback((videoId: string) => {
+    const iframe = ytIframeRefs.current[videoId];
+    if (!iframe?.contentWindow) return;
+    try {
+      iframe.contentWindow.postMessage(
+        JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }),
+        'https://www.youtube.com'
+      );
+    } catch {
+      // Ignore cross-origin postMessage errors
+    }
+  }, []);
+
+  const stopOtherVideos = useCallback(
+    (nextId: string, nextPlatform: 'youtube' | 'instagram') => {
+      const prev = lastActiveVideoRef.current;
+      if (prev && prev.id !== nextId) {
+        if (prev.platform === 'youtube') {
+          pauseYouTubeIframe(prev.id);
+        } else {
+          // Instagram embeds do not provide a pause postMessage API, so remount only that iframe
+          setIgReloadKeys((keys) => ({ ...keys, [prev.id]: (keys[prev.id] || 0) + 1 }));
+        }
+      }
+      lastActiveVideoRef.current = { id: nextId, platform: nextPlatform };
+    },
+    [pauseYouTubeIframe]
+  );
+
+  const getCardStep = useCallback((el: HTMLDivElement) => {
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const styles = window.getComputedStyle(el);
+    const gap = parseFloat(styles.columnGap || styles.gap || '16') || 16;
+    return firstCard ? firstCard.offsetWidth + gap : 340;
+  }, []);
+
+  const updateSliderMetrics = useCallback(() => {
+    const el = reviewsScrollRef.current;
+    if (!el) return;
+    const cardStep = getCardStep(el);
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const totalStops = maxScroll <= 2 ? 0 : Math.max(0, Math.ceil((maxScroll - 2) / cardStep));
+    setMaxSlide(totalStops);
+    if (maxScroll <= 2) {
+      setActiveSlide(0);
+      return;
+    }
+    const index = Math.min(totalStops, Math.round(el.scrollLeft / cardStep));
+    setActiveSlide(index);
+  }, [getCardStep]);
+
+  const scrollToSlide = (index: number) => {
+    const el = reviewsScrollRef.current;
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(index, maxSlide));
+    const cardStep = getCardStep(el);
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const targetLeft = clamped === maxSlide ? maxScroll : Math.min(clamped * cardStep, maxScroll);
+    el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+  };
+
+  const scrollReviews = (direction: 'left' | 'right') => {
+    scrollToSlide(direction === 'left' ? activeSlide - 1 : activeSlide + 1);
+  };
+
+  const handleYouTubePlay = (videoId: string) => {
+    if (youtubeRevealTimerRef.current) {
+      clearTimeout(youtubeRevealTimerRef.current);
+      youtubeRevealTimerRef.current = null;
+    }
+    stopOtherVideos(videoId, 'youtube');
+    setActiveYouTubeId(videoId);
+    setLoadedYouTubeId(null);
+  };
+
+  const handleYouTubeIframeLoad = (videoId: string) => {
+    if (youtubeRevealTimerRef.current) {
+      clearTimeout(youtubeRevealTimerRef.current);
+    }
+    // Wait briefly for YouTube's internal player init frame before fading out the thumbnail
+    youtubeRevealTimerRef.current = setTimeout(() => {
+      setLoadedYouTubeId((prev) => (prev === videoId ? prev : videoId));
+    }, 350);
+  };
+
+  const handleSliderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = reviewsScrollRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      hasDragged: false,
+    };
+  };
+
+  const handleSliderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.isDown || e.pointerType !== 'mouse') return;
+    const el = reviewsScrollRef.current;
+    if (!el) return;
+    const delta = e.clientX - dragStateRef.current.startX;
+    if (Math.abs(delta) > 6 && !dragStateRef.current.hasDragged) {
+      dragStateRef.current.hasDragged = true;
+      setIsDraggingSlider(true);
+    }
+    if (dragStateRef.current.hasDragged) {
+      el.scrollLeft = dragStateRef.current.startScrollLeft - delta;
+    }
+  };
+
+  const handleSliderPointerUp = () => {
+    if (!dragStateRef.current.isDown) return;
+    dragStateRef.current.isDown = false;
+    setIsDraggingSlider(false);
+    // Reset click suppression on next tick after any click fires
+    if (dragStateRef.current.hasDragged) {
+      setTimeout(() => {
+        dragStateRef.current.hasDragged = false;
+      }, 0);
+    }
+  };
+
+  const handleSliderClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragStateRef.current.hasDragged) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  useEffect(() => {
+    updateSliderMetrics();
+    window.addEventListener('resize', updateSliderMetrics);
+
+    // Preconnect to YouTube domains so video playback starts faster on click
+    const preconnectOrigins = [
+      'https://www.youtube.com',
+      'https://i.ytimg.com',
+      'https://www.googlevideo.com',
+    ];
+    preconnectOrigins.forEach((href) => {
+      if (!document.querySelector(`link[rel="preconnect"][href="${href}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = href;
+        document.head.appendChild(link);
+      }
+    });
+
+    // Detect when user clicks into a YouTube or Instagram iframe so any other playing video stops
+    const syncActiveIframe = () => {
+      const activeEl = document.activeElement;
+      if (!(activeEl instanceof HTMLIFrameElement)) return;
+      const wrapper = activeEl.closest<HTMLElement>('[data-video-id]');
+      const videoId = activeEl.dataset.videoId || wrapper?.dataset.videoId;
+      const platform = (activeEl.dataset.videoPlatform || wrapper?.dataset.videoPlatform) as
+        | 'youtube'
+        | 'instagram'
+        | undefined;
+      if (!videoId || (platform !== 'youtube' && platform !== 'instagram')) return;
+      if (lastActiveVideoRef.current?.id === videoId) return;
+      stopOtherVideos(videoId, platform);
+    };
+
+    const focusPoll = setInterval(syncActiveIframe, 250);
+    window.addEventListener('blur', syncActiveIframe);
+
+    return () => {
+      clearInterval(focusPoll);
+      window.removeEventListener('blur', syncActiveIframe);
+      window.removeEventListener('resize', updateSliderMetrics);
+      if (youtubeRevealTimerRef.current) {
+        clearTimeout(youtubeRevealTimerRef.current);
+      }
+    };
+  }, [updateSliderMetrics, stopOtherVideos]);
 
   const activePrice = initialPriceInr === REGULAR_PRICE ? REGULAR_PRICE : EARLY_BIRD_PRICE;
   const isEarlyBird = activePrice === EARLY_BIRD_PRICE;
@@ -836,9 +1178,9 @@ export function AiGrowthSessionClient({
               </div>
             ))}
 
-            {/* Bold Dark Navy 6th CTA Card */}
-            <div className="rounded-2xl bg-[#0B1F3A] text-white p-6 flex flex-col justify-between shadow-lg">
-              <div>
+            {/* Bold Dark Navy CTA Card */}
+            <div className="lg:col-span-2 rounded-2xl bg-[#0B1F3A] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-lg">
+              <div className="max-w-lg">
                 <p className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-orange-400 mb-3">
                   Limited 30 Business Owners
                 </p>
@@ -853,7 +1195,7 @@ export function AiGrowthSessionClient({
               </div>
               <a
                 href="#register-form"
-                className="mt-6 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-extrabold transition-colors"
+                className="inline-flex items-center justify-center gap-2 py-3.5 px-7 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-extrabold transition-colors shrink-0"
               >
                 Reserve My Seat
                 <ArrowRight size={15} />
@@ -863,8 +1205,209 @@ export function AiGrowthSessionClient({
         </div>
       </section>
 
-      {/* ─── 4. CLEAN CLIENT TRUST BAR ─── */}
-      <section className="no-print py-12 bg-slate-50 border-t border-slate-200">
+      {/* ─── 4. CLIENT VIDEO REVIEWS (YOUTUBE SHORTS & INSTAGRAM REELS) ─── */}
+      <section id="reviews" className="no-print py-14 md:py-20 bg-slate-50 border-t border-slate-200 overflow-x-clip">
+        <style>{`
+          #reviews .instagram-media,
+          #reviews iframe.instagram-media-rendered {
+            margin: 0 auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            border-radius: 16px !important;
+          }
+        `}</style>
+        <div className="container mx-auto px-2 sm:px-6 max-w-[1260px]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-8 sm:mb-10 px-1 sm:px-0">
+            <div className="max-w-2xl">
+              <span className="inline-block text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#EA580C] mb-2">
+                Real Client Reviews
+              </span>
+              <h2
+                className="text-2xl sm:text-4xl font-bold text-[#0B1F3A] leading-[1.35] mb-3"
+                style={GUJ_HEADING_STYLE}
+              >
+                Epsilon Technology વિશે clients શું કહે છે?
+              </h2>
+              <p
+                className="text-[15px] sm:text-base text-[#334155] leading-[1.75]"
+                style={GUJ_BODY_STYLE}
+              >
+                અમારી સાથે કામ કરીને businesses ના અનુભવ અને results — સીધા તેમના જ શબ્દોમાં.
+              </p>
+            </div>
+
+            {/* Desktop arrow controls */}
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => scrollReviews('left')}
+                disabled={activeSlide <= 0}
+                aria-label="Previous reviews"
+                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0B1F3A] hover:border-[#EA580C] hover:text-[#EA580C] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollReviews('right')}
+                disabled={activeSlide >= maxSlide}
+                aria-label="Next reviews"
+                className="w-10 h-10 rounded-full bg-white border border-slate-200 text-[#0B1F3A] hover:border-[#EA580C] hover:text-[#EA580C] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={reviewsScrollRef}
+            onScroll={updateSliderMetrics}
+            onPointerDown={handleSliderPointerDown}
+            onPointerMove={handleSliderPointerMove}
+            onPointerUp={handleSliderPointerUp}
+            onPointerLeave={handleSliderPointerUp}
+            onPointerCancel={handleSliderPointerUp}
+            onClickCapture={handleSliderClickCapture}
+            className={`flex items-start gap-4 sm:gap-5 overflow-x-auto pb-2 select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+              isDraggingSlider
+                ? 'cursor-grabbing snap-none'
+                : 'cursor-grab snap-x snap-mandatory scroll-smooth'
+            }`}
+          >
+            {REVIEW_VIDEOS.map((video) => {
+              const isYouTube = video.platform === 'youtube';
+              const isActive = activeYouTubeId === video.id;
+              const isLoaded = isActive && loadedYouTubeId === video.id;
+
+              return (
+                <div
+                  key={video.id}
+                  data-video-id={video.id}
+                  data-video-platform={video.platform}
+                  className="min-w-full sm:min-w-0 sm:w-[340px] shrink-0 snap-center sm:snap-start flex justify-center"
+                >
+                  <div className="w-full max-w-[360px] sm:max-w-none rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm hover:shadow-[0_14px_34px_rgba(11,31,58,0.08)] transition-shadow">
+                    {isYouTube ? (
+                      <div className="relative w-full h-[520px] sm:h-[560px] bg-white overflow-hidden">
+                        {isActive && (
+                          <iframe
+                            ref={(el) => {
+                              ytIframeRefs.current[video.id] = el;
+                            }}
+                            data-video-id={video.id}
+                            data-video-platform="youtube"
+                            src={video.embedUrl}
+                            title={video.label}
+                            onLoad={() => handleYouTubeIframeLoad(video.id)}
+                            className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-300 ${
+                              isLoaded ? 'opacity-100' : 'opacity-0'
+                            }`}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                            referrerPolicy="strict-origin-when-cross-origin"
+                          />
+                        )}
+
+                        {/* Thumbnail + smooth play/loading overlay prevents blue/black flash */}
+                        <div
+                          className={`absolute inset-0 z-10 transition-opacity duration-300 ${
+                            isLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleYouTubePlay(video.id)}
+                            aria-label={`Play ${video.label}`}
+                            className="group relative w-full h-full block cursor-pointer"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={video.thumbnailUrl}
+                              alt={video.label}
+                              loading="lazy"
+                              draggable={false}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-black/10 to-transparent" />
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="w-16 h-16 rounded-full bg-[#EA580C] group-hover:bg-[#C2410C] text-white flex items-center justify-center shadow-xl group-hover:scale-110 transition-all">
+                                {isActive && !isLoaded ? (
+                                  <Loader2 size={26} className="animate-spin" />
+                                ) : (
+                                  <Play size={26} className="fill-white ml-1" />
+                                )}
+                              </span>
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <InstagramReelEmbed
+                        key={`${video.id}-${igReloadKeys[video.id] || 0}`}
+                        sourceUrl={video.sourceUrl}
+                        label={video.label}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Mobile prev/next + dots in one clean row; Desktop shows centered dots */}
+          {maxSlide > 0 && (
+            <div className="mt-5 sm:mt-6 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollReviews('left')}
+                disabled={activeSlide <= 0}
+                aria-label="Previous review"
+                className="sm:hidden w-9 h-9 rounded-full bg-white border border-slate-200 text-[#0B1F3A] disabled:opacity-30 flex items-center justify-center shadow-sm cursor-pointer"
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              <div
+                className="flex items-center justify-center gap-2"
+                role="tablist"
+                aria-label="Review slides"
+              >
+                {Array.from({ length: maxSlide + 1 }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSlide === idx}
+                    aria-label={`Go to slide ${idx + 1}`}
+                    onClick={() => scrollToSlide(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      activeSlide === idx
+                        ? 'w-7 bg-[#EA580C]'
+                        : 'w-2 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollReviews('right')}
+                disabled={activeSlide >= maxSlide}
+                aria-label="Next review"
+                className="sm:hidden w-9 h-9 rounded-full bg-white border border-slate-200 text-[#0B1F3A] disabled:opacity-30 flex items-center justify-center shadow-sm cursor-pointer"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ─── 5. CLEAN CLIENT TRUST BAR ─── */}
+      <section className="no-print py-12 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4 sm:px-6 max-w-[1260px]">
           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-slate-400 text-center mb-7">
             Trusted by organizations across Junagadh &amp; Gujarat
