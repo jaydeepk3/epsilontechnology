@@ -80,12 +80,63 @@ const IMPACT_STRIP = [
   { icon: Coffee, value: 'Included', label: 'Breakfast at Sarovar Portico' },
 ];
 
-const TRUST_LOGOS = [
-  { name: 'Trimurti Hospitals', src: '/clientlogo/trimurti_hospital.webp' },
-  { name: 'Gujarat Police', src: '/clientlogo/gujarat_police.webp' },
-  { name: 'Enicet Bathware', src: '/clientlogo/enicet.webp' },
-  { name: 'Windson Solar', src: '/clientlogo/windson_solar.webp' },
-  { name: 'Dharti Agro', src: '/clientlogo/dhartiagro.webp' },
+type TrustLogo = {
+  name: string;
+  src: string;
+  darkBg?: boolean;
+};
+
+const TRUST_LOGOS: TrustLogo[] = [
+  {
+    name: 'CVM Jewellery Manufacturing Company',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.49 PM.jpeg',
+    darkBg: true,
+  },
+  {
+    name: 'Divine Interior',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.50 PM.jpeg',
+  },
+  {
+    name: 'Gujarat Police',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.50 PM (1).jpeg',
+  },
+  {
+    name: 'KTA Travel',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.51 PM.jpeg',
+  },
+  {
+    name: 'Piyu Gruh Udhyog',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.51 PM (1).jpeg',
+  },
+  {
+    name: "Dr. Krupali's Rainbow Pediatric Rehabilitation Clinic",
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.52 PM.jpeg',
+  },
+  {
+    name: 'Royal The Optical Mall',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.52 PM (1).jpeg',
+  },
+  {
+    name: 'Shreeji Multi Speciality Hospital',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.52 PM (2).jpeg',
+  },
+  {
+    name: 'Shree Swaminarayan Suvarna Mukhya Mandir',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.53 PM.jpeg',
+  },
+  {
+    name: 'Trimurti Hospitals',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.53 PM (1).jpeg',
+  },
+  {
+    name: 'Pulse Hospital & Diabetes Center',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.53 PM (2).jpeg',
+    darkBg: true,
+  },
+  {
+    name: 'Windson Solar Energy',
+    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.54 PM.jpeg',
+  },
 ];
 
 type ReviewVideo = {
@@ -1407,23 +1458,30 @@ export function AiGrowthSessionClient({
       </section>
 
       {/* ─── 5. CLEAN CLIENT TRUST BAR ─── */}
-      <section className="no-print py-12 bg-white border-t border-slate-200">
+      <section className="no-print py-14 sm:py-16 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4 sm:px-6 max-w-[1260px]">
-          <p className="text-[10.5px] font-extrabold uppercase tracking-[0.2em] text-slate-400 text-center mb-7">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-slate-500 text-center mb-9">
             Trusted by organizations across Junagadh &amp; Gujarat
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 sm:gap-5">
             {TRUST_LOGOS.map((logo) => (
               <div
                 key={logo.name}
-                className="relative h-9 w-28 sm:w-32 grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all"
+                className={`rounded-2xl border p-2.5 sm:p-3 h-28 sm:h-32 flex items-center justify-center shadow-sm hover:shadow-md transition-all ${
+                  logo.darkBg
+                    ? 'bg-black border-slate-800 hover:border-[#EA580C]/60'
+                    : 'bg-white border-slate-200 hover:border-[#EA580C]/40'
+                }`}
               >
-                <Image
-                  src={logo.src}
-                  alt={logo.name}
-                  fill
-                  className="object-contain"
-                />
+                <div className="relative w-full h-full">
+                  <Image
+                    src={encodeURI(logo.src)}
+                    alt={logo.name}
+                    fill
+                    unoptimized
+                    className="object-contain"
+                  />
+                </div>
               </div>
             ))}
           </div>
