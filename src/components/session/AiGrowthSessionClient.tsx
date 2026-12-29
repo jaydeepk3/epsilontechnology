@@ -22,7 +22,6 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { BRAND } from '@/config/site';
 import { trackConversionEvent } from '@/lib/tracking';
 
 const EARLY_BIRD_PRICE = 499;
@@ -1132,13 +1131,13 @@ export function AiGrowthSessionClient({
                           Instant WhatsApp confirmation
                         </span>
                         <a
-                          href={BRAND.whatsappHref}
+                          href="https://wa.me/917359315576?text=Hi%2C%20I%20have%20a%20question%20about%20the%20AI%20Growth%20Session."
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:underline"
                         >
                           <MessageCircle size={13} />
-                          Questions? WhatsApp
+                          Questions? WhatsApp +91 73593 15576
                         </a>
                       </div>
                     </form>
@@ -1480,6 +1479,18 @@ export function AiGrowthSessionClient({
           </div>
         </div>
       </section>
+
+      {/* ─── FLOATING WHATSAPP BUTTON (+91 73593 15576) ─── */}
+      <a
+        href="https://wa.me/917359315576?text=Hi%2C%20I%20want%20to%20know%20more%20about%20the%20AI%20Growth%20Session."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp +91 73593 15576"
+        className="no-print fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/30 transition-all hover:scale-105"
+      >
+        <MessageCircle size={18} className="shrink-0" />
+        <span>WhatsApp Us</span>
+      </a>
     </div>
   );
 }
