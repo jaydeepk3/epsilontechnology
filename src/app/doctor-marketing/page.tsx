@@ -406,19 +406,61 @@ export default function DoctorMarketingMasterPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {/* Plan 1 */}
+                        {/* Plan 1: Starter Plan */}
                         <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
                             <div>
-                                <h3 className="text-xl font-bold text-slate-900 mb-2">Clinic Starter</h3>
-                                <p className="text-xs text-slate-500 mb-6">Ideal for solo practitioners wanting local visibility.</p>
-                                <div className="text-3xl font-black text-slate-900 mb-6">
-                                    ₹11,999 <span className="text-sm font-normal text-slate-500">/ month</span>
+                                <div className="text-center mb-6">
+                                    <h3 className="text-xl font-black text-slate-900 uppercase tracking-wide mb-3">Starter Plan</h3>
+                                    <div className="text-4xl font-black text-slate-900 mb-3">
+                                        ₹15,000 <span className="text-sm font-normal text-slate-500">/month</span>
+                                    </div>
+                                    <span className="inline-block px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold uppercase tracking-wider">
+                                        Upto 8 Creatives
+                                    </span>
                                 </div>
-                                <ul className="space-y-3 text-sm text-slate-600 mb-8 font-normal">
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> Google Maps &amp; GMB 3-Pack Optimization</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> 5-Star Review Generation Workflow</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> WhatsApp Quick Inquiries Setup</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> Monthly Growth Report</li>
+                                <ul className="space-y-3.5 text-sm text-slate-600 mb-8">
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Social Media Management</p>
+                                            <p className="text-xs text-slate-500">Complete management of your social media platforms</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Content Creation</p>
+                                            <p className="text-xs text-slate-500">High-quality, engaging content that connects</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Customer Analytics</p>
+                                            <p className="text-xs text-slate-500">Understand your audience &amp; track performance</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Meta Ad Management</p>
+                                            <p className="text-xs text-slate-500">Targeted ads that bring real results</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Monthly Call</p>
+                                            <p className="text-xs text-slate-500">1 Strategy call every month</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Performance Report</p>
+                                            <p className="text-xs text-slate-500">Detailed report every month</p>
+                                        </div>
+                                    </li>
                                 </ul>
                             </div>
                             <Link
@@ -429,22 +471,71 @@ export default function DoctorMarketingMasterPage() {
                             </Link>
                         </div>
 
-                        {/* Plan 2: Most Popular */}
+                        {/* Plan 2: Growth Plan (Most Popular) */}
                         <div className="bg-white p-8 rounded-3xl border-2 border-blue-600 relative shadow-xl hover:shadow-2xl transition-all flex flex-col justify-between">
                             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-white font-extrabold text-xs px-4 py-1 rounded-full uppercase tracking-wider shadow-md shadow-blue-500/20">
                                 Most Popular
                             </div>
                             <div>
-                                <h3 className="text-xl font-black text-slate-900 mb-1">Engagement Accelerator</h3>
-                                <p className="text-xs text-blue-600 font-semibold mb-6">Designed to establish authority &amp; patient inquiries.</p>
-                                <div className="text-3xl font-black text-slate-900 mb-6">
-                                    ₹17,999 <span className="text-sm font-normal text-slate-500">/ month</span>
+                                <div className="text-center mb-6">
+                                    <h3 className="text-xl font-black text-slate-900 uppercase tracking-wide mb-3">Growth Plan</h3>
+                                    <div className="text-4xl font-black text-blue-600 mb-3">
+                                        ₹20,000 <span className="text-sm font-normal text-slate-500">/month</span>
+                                    </div>
+                                    <span className="inline-block px-4 py-1.5 rounded-full bg-blue-600 text-white text-xs font-extrabold uppercase tracking-wider">
+                                        Upto 12 Creatives
+                                    </span>
                                 </div>
-                                <ul className="space-y-3 text-sm text-slate-700 mb-8 font-medium">
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-blue-600 shrink-0" /> Everything in Starter</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-blue-600 shrink-0" /> 8–10 High-Authority Instagram Reels</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-blue-600 shrink-0" /> Targeted Meta Ad Campaign Management</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-blue-600 shrink-0" /> Bi-Weekly ROI Performance Review</li>
+                                <ul className="space-y-3.5 text-sm text-slate-700 mb-8">
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Social Media Management</p>
+                                            <p className="text-xs text-slate-500">Complete management of your social media platforms</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Content Creation</p>
+                                            <p className="text-xs text-slate-500">High-quality, engaging content that connects</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Customer Analytics</p>
+                                            <p className="text-xs text-slate-500">Understand your audience &amp; track performance</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Meta Ad Management</p>
+                                            <p className="text-xs text-slate-500">Targeted ads that bring real results</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Google My Business Optimization</p>
+                                            <p className="text-xs text-slate-500">Improve visibility &amp; attract local customers</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Bi-Weekly Call</p>
+                                            <p className="text-xs text-slate-500">2 Strategy calls every month</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Performance Report</p>
+                                            <p className="text-xs text-slate-500">Detailed report when needed</p>
+                                        </div>
+                                    </li>
                                 </ul>
                             </div>
                             <Link
@@ -455,19 +546,75 @@ export default function DoctorMarketingMasterPage() {
                             </Link>
                         </div>
 
-                        {/* Plan 3 */}
+                        {/* Plan 3: Scale Plan */}
                         <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
                             <div>
-                                <h3 className="text-xl font-bold text-slate-900 mb-2">Lead Gen Machine</h3>
-                                <p className="text-xs text-slate-500 mb-6">For multi-specialty clinics seeking rapid OPD growth.</p>
-                                <div className="text-3xl font-black text-slate-900 mb-6">
-                                    ₹27,999 <span className="text-sm font-normal text-slate-500">/ month</span>
+                                <div className="text-center mb-6">
+                                    <h3 className="text-xl font-black text-slate-900 uppercase tracking-wide mb-3">Scale Plan</h3>
+                                    <div className="text-4xl font-black text-slate-900 mb-3">
+                                        ₹25,000 <span className="text-sm font-normal text-slate-500">/month</span>
+                                    </div>
+                                    <span className="inline-block px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-extrabold uppercase tracking-wider">
+                                        Upto 16 Creatives
+                                    </span>
                                 </div>
-                                <ul className="space-y-3 text-sm text-slate-600 mb-8 font-normal">
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> Complete Done-For-You Marketing Engine</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> Priority On-Site Video Shoot Support</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> Custom Fast Next.js Landing Page</li>
-                                    <li className="flex items-center gap-2.5"><Check className="w-4 h-4 text-emerald-600 shrink-0" /> Advanced WhatsApp Appointment Bot</li>
+                                <ul className="space-y-3.5 text-sm text-slate-600 mb-8">
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Social Media Management</p>
+                                            <p className="text-xs text-slate-500">Complete management of your social media platforms</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Content Creation</p>
+                                            <p className="text-xs text-slate-500">High-quality, engaging content that connects</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Customer Analytics</p>
+                                            <p className="text-xs text-slate-500">Understand your audience &amp; track performance</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Meta Ad Management</p>
+                                            <p className="text-xs text-slate-500">Targeted ads that bring real results</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Google My Business Optimization</p>
+                                            <p className="text-xs text-slate-500">Improve visibility &amp; attract local customers</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">WhatsApp Integration</p>
+                                            <p className="text-xs text-slate-500">Connect, automate &amp; convert leads</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Weekly Call</p>
+                                            <p className="text-xs text-slate-500">1 Strategy call every week</p>
+                                        </div>
+                                    </li>
+                                    <li className="flex items-start gap-2.5">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="font-bold text-slate-900">Performance Report</p>
+                                            <p className="text-xs text-slate-500">Detailed report when needed</p>
+                                        </div>
+                                    </li>
                                 </ul>
                             </div>
                             <Link
@@ -525,7 +672,7 @@ export default function DoctorMarketingMasterPage() {
                                 "logo": "https://epsilon-technology.com/logo.webp",
                                 "telephone": "+918160881461",
                                 "email": "contact@epsilon-technology.com",
-                                "priceRange": "₹11,999 - ₹27,999",
+                                "priceRange": "₹15,000 - ₹25,000",
                                 "address": {
                                     "@type": "PostalAddress",
                                     "streetAddress": "Zanzarda Road",
@@ -560,9 +707,9 @@ export default function DoctorMarketingMasterPage() {
                                     "@type": "OfferCatalog",
                                     "name": "Doctor Marketing Services",
                                     "itemListElement": [
-                                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Clinic Starter" }, "price": "11999", "priceCurrency": "INR" },
-                                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Engagement Accelerator" }, "price": "17999", "priceCurrency": "INR" },
-                                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Lead Gen Machine" }, "price": "27999", "priceCurrency": "INR" }
+                                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Starter Plan" }, "price": "15000", "priceCurrency": "INR" },
+                                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Growth Plan" }, "price": "20000", "priceCurrency": "INR" },
+                                        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Scale Plan" }, "price": "25000", "priceCurrency": "INR" }
                                     ]
                                 }
                             },

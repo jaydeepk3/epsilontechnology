@@ -49,24 +49,18 @@ const AGENDA_ITEMS = [
   },
   {
     num: '04',
-    tag: 'Create Agent',
-    title: 'Create Agent: તમારા બિઝનેસ માટે Custom AI Agent કેવી રીતે બનાવવો?',
-    detail: 'Leads, customer support અને repetitive daily tasks જાતે handle કરે તેવો no-code AI Agent step-by-step બનાવતા શીખો.',
-  },
-  {
-    num: '05',
     tag: 'WhatsApp AI',
     title: 'WhatsApp AI Chatbot દ્વારા 24 કલાક ગ્રાહકોને જવાબ કેવી રીતે આપવા?',
     detail: 'રાત્રે 11 વાગ્યે આવતી enquiry પણ instant respond, qualify અને CRM માં automatically save થાય તેવું setup.',
   },
   {
-    num: '06',
+    num: '05',
     tag: 'Automation',
     title: 'Automation દ્વારા સમય બચાવી ધંધો કેવી રીતે વધારવો?',
     detail: 'Manual follow-ups, spreadsheet chaos અને missed leads દૂર કરીને repeatable sales pipeline બનાવો.',
   },
   {
-    num: '07',
+    num: '06',
     tag: 'Live Demo',
     title: 'Live Demo અને તમારા સવાલોના જવાબ.',
     detail: 'Real working systems નું live demonstration + તમારા business માટે direct Q&A session.',
@@ -89,7 +83,7 @@ type TrustLogo = {
 const TRUST_LOGOS: TrustLogo[] = [
   {
     name: 'CVM Jewellery Manufacturing Company',
-    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.49 PM.jpeg',
+    src: '/ai session Logo/Untitled Design.png',
     darkBg: true,
   },
   {
@@ -130,8 +124,7 @@ const TRUST_LOGOS: TrustLogo[] = [
   },
   {
     name: 'Pulse Hospital & Diabetes Center',
-    src: '/ai session Logo/WhatsApp Image 2026-12-29 at 4.08.53 PM (2).jpeg',
-    darkBg: true,
+    src: '/ai session Logo/Untitled Design (1).png',
   },
   {
     name: 'Windson Solar Energy',

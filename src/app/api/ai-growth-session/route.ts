@@ -6,8 +6,8 @@ import {
   sendWhatsAppTemplateMessage,
 } from '@/lib/whatsapp';
 
-const DEFAULT_TEMPLATE_NAME = 'epsilon_registration_success';
-const DEFAULT_TEMPLATE_LANG = 'en_US';
+const DEFAULT_TEMPLATE_NAME = 'session_register';
+const DEFAULT_TEMPLATE_LANG = 'gu';
 const EARLY_BIRD_PRICE_INR = 499;
 const REGULAR_PRICE_INR = 999;
 
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Send epsilon_registration_success template (en_US)
+    // 2. Send session_register template (en_US)
     const templateName = (
       process.env.WORKSHOP_TEMPLATE_NAME || DEFAULT_TEMPLATE_NAME
     ).trim();
