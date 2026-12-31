@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { createRazorpayOrder, getRazorpayKeyId } from '@/lib/razorpay';
 import {
-  getExpectedSessionAmountInr,
+  SESSION_PRODUCT_NAME,
+  SESSION_RECEIPT_PREFIX,
+  getSessionPricingState,
   validateSessionRegistrationInput,
 } from '@/lib/ai-growth-session';
 
@@ -20,16 +22,18 @@ export async function POST(request: Request) {
     const { fullName, formattedPhone, businessName, registrationId, utmSource, utmCampaign } =
       validation.data;
 
-    // Server-side ticket price only — never trust client-supplied amount
-    const activePriceInr = getExpectedSessionAmountInr();
+    // Server-side dynamic ticket price (first 10 paid seats = ₹499, from 11th onward = ₹999)
+    const { priceInr: activePriceInr } = await getSessionPricingState({
+      bypassCache: true,
+    });
     const keyId = getRazorpayKeyId();
 
-    const receipt = `ags_${Date.now()}`;
+    const receipt = `${SESSION_RECEIPT_PREFIX}${Date.now()}`;
     const order = await createRazorpayOrder({
       amountInInr: activePriceInr,
       receipt,
       notes: {
-        product: 'AI Growth Session Junagadh (23 Jan 2027)',
+        product: SESSION_PRODUCT_NAME,
         registration_id: registrationId,
         full_name: fullName,
         contact_number: formattedPhone,

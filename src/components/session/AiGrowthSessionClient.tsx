@@ -531,7 +531,9 @@ export function AiGrowthSessionClient({
     };
   }, [updateSliderMetrics, stopOtherVideos]);
 
-  const activePrice = initialPriceInr === REGULAR_PRICE ? REGULAR_PRICE : EARLY_BIRD_PRICE;
+  const [activePrice, setActivePrice] = useState<number>(
+    initialPriceInr === REGULAR_PRICE ? REGULAR_PRICE : EARLY_BIRD_PRICE
+  );
   const isEarlyBird = activePrice === EARLY_BIRD_PRICE;
 
   useEffect(() => {
@@ -626,6 +628,15 @@ export function AiGrowthSessionClient({
         | undefined;
       const serverAmountInr = Number(orderData.amountInr) || activePrice;
       const registrationId = String(orderData.registrationId || eventId);
+
+      if (serverAmountInr !== activePrice) {
+        setActivePrice(serverAmountInr);
+        setPaymentStage('idle');
+        setErrorMsg(
+          `First 10 Early Bird seats are now filled. Ticket price is updated to ₹${serverAmountInr}. Please click "Pay ₹${serverAmountInr} & Reserve Seat" to continue.`
+        );
+        return;
+      }
 
       if (!keyId || !order?.id) {
         throw new Error('Invalid Razorpay order response from server.');
@@ -1037,7 +1048,11 @@ export function AiGrowthSessionClient({
                           : 'bg-white/10 border-white/15'
                       }`}
                     >
-                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-orange-100">
+                      <p
+                        className={`text-[9px] font-extrabold uppercase tracking-wider ${
+                          isEarlyBird ? 'text-orange-100' : 'text-slate-300'
+                        }`}
+                      >
                         First 10
                       </p>
                       <p className="text-lg font-extrabold text-white tabular-nums leading-tight">
@@ -1051,7 +1066,11 @@ export function AiGrowthSessionClient({
                           : 'bg-white/10 border-white/20'
                       }`}
                     >
-                      <p className="text-[9px] font-extrabold uppercase tracking-wider text-slate-300">
+                      <p
+                        className={`text-[9px] font-extrabold uppercase tracking-wider ${
+                          !isEarlyBird ? 'text-orange-100' : 'text-slate-300'
+                        }`}
+                      >
                         After 10
                       </p>
                       <p className="text-lg font-extrabold text-white tabular-nums leading-tight">
@@ -1386,12 +1405,22 @@ export function AiGrowthSessionClient({
                   Limited 30 Business Owners
                 </p>
                 <h3 className="text-2xl font-extrabold leading-snug mb-2">
-                  First 10 Seats: ₹499
+                  {isEarlyBird ? 'First 10 Seats: ₹499' : 'Regular Ticket: ₹999'}
                 </h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  After 10 seats, regular ticket price is{' '}
-                  <strong className="text-white">₹999</strong>. Breakfast &amp; live Q&amp;A
-                  included.
+                  {isEarlyBird ? (
+                    <>
+                      After 10 seats, regular ticket price is{' '}
+                      <strong className="text-white">₹999</strong>. Breakfast &amp; live Q&amp;A
+                      included.
+                    </>
+                  ) : (
+                    <>
+                      First 10 Early Bird seats are filled. Regular ticket price is{' '}
+                      <strong className="text-white">₹999</strong>. Breakfast &amp; live Q&amp;A
+                      included.
+                    </>
+                  )}
                 </p>
               </div>
               <a

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Noto_Sans_Gujarati } from 'next/font/google';
 import { AiGrowthSessionClient } from '@/components/session/AiGrowthSessionClient';
+import { getSessionPricingState } from '@/lib/ai-growth-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,9 +61,8 @@ const eventJsonLd = {
   },
 };
 
-export default function AiGrowthSessionPage() {
-  const envPrice = Number(process.env.SESSION_TICKET_PRICE_INR || 499);
-  const activePrice = envPrice === 999 ? 999 : 499;
+export default async function AiGrowthSessionPage() {
+  const { priceInr: activePrice } = await getSessionPricingState();
   const dynamicEventJsonLd = {
     ...eventJsonLd,
     offers: {

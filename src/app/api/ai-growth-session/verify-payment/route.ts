@@ -4,6 +4,7 @@ import {
   dispatchPaidSessionConfirmation,
   formatSessionPhone,
   getExpectedSessionAmountInr,
+  invalidateSessionPricingCache,
 } from '@/lib/ai-growth-session';
 
 interface VerifiedOrderResult {
@@ -149,6 +150,9 @@ export async function POST(request: Request) {
       (xForwardedFor ? xForwardedFor.split(',')[0]?.trim() : null) ||
       request.headers.get('x-real-ip') ||
       null;
+
+    // Immediately refresh cached seat count so the next visitor sees updated pricing
+    invalidateSessionPricingCache();
 
     // 3. Push paid registration to AutoReplyHub, send WhatsApp confirmation template & fire Meta CAPI Purchase
     const dispatchPromise = (async (): Promise<VerifiedOrderResult> => {

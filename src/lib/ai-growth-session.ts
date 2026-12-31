@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { getRazorpayClient } from '@/lib/razorpay';
 import {
   getDigitalMarketingWhatsAppApiKey,
   pushLeadToWhatsAppAccount,
@@ -9,11 +10,213 @@ export const DEFAULT_TEMPLATE_NAME = 'session_register';
 export const DEFAULT_TEMPLATE_LANG = 'gu';
 export const EARLY_BIRD_PRICE_INR = 499;
 export const REGULAR_PRICE_INR = 999;
+export const EARLY_BIRD_SEAT_LIMIT = 10;
+export const SESSION_PRODUCT_NAME = 'AI Growth Session Junagadh (23 Jan 2027)';
+export const SESSION_RECEIPT_PREFIX = 'ags_';
 export const SESSION_EVENT_URL = 'https://epsilon-technology.com/ai-growth-session/';
+
+// Safely before Razorpay checkout went live for AI Growth Session (Dec 20, 2026 UTC)
+const SESSION_ORDERS_FROM_UNIX = Math.floor(Date.UTC(2026, 11, 20) / 1000);
+const PRICING_CACHE_TTL_MS = 30_000;
+const RAZORPAY_PAGE_SIZE = 100;
+const MAX_RAZORPAY_SKIP = 2000;
+
+let cachedPaidSeatCount: { count: number; fetchedAt: number } | null = null;
+let inFlightPaidSeatCount: Promise<number> | null = null;
+
+export function invalidateSessionPricingCache(): void {
+  cachedPaidSeatCount = null;
+}
 
 export function getExpectedSessionAmountInr(): number {
   const envPrice = Number(process.env.SESSION_TICKET_PRICE_INR || EARLY_BIRD_PRICE_INR);
   return envPrice === REGULAR_PRICE_INR ? REGULAR_PRICE_INR : EARLY_BIRD_PRICE_INR;
+}
+
+export function getEarlyBirdSeatLimit(): number {
+  const rawStr = String(process.env.SESSION_EARLY_BIRD_LIMIT ?? '').trim();
+  if (!rawStr) return EARLY_BIRD_SEAT_LIMIT;
+  const parsed = Number(rawStr);
+  if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+  return EARLY_BIRD_SEAT_LIMIT;
+}
+
+function getExcludedOrderIds(): Set<string> {
+  const raw = String(process.env.SESSION_EXCLUDE_ORDER_IDS || '');
+  return new Set(
+    raw
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)
+  );
+}
+
+function isOrderFullyRefunded(order: unknown): boolean {
+  const orderObj = order as {
+    payments?: {
+      items?: Array<{
+        status?: string;
+        refund_status?: string | null;
+        amount?: number;
+        amount_refunded?: number;
+      }>;
+    };
+  };
+  const items = orderObj.payments?.items;
+  if (!Array.isArray(items) || items.length === 0) return false;
+
+  const isPaymentFullyRefunded = (p: {
+    status?: string;
+    refund_status?: string | null;
+    amount?: number;
+    amount_refunded?: number;
+  }) =>
+    p.status === 'refunded' ||
+    p.refund_status === 'full' ||
+    (typeof p.amount === 'number' &&
+      p.amount > 0 &&
+      typeof p.amount_refunded === 'number' &&
+      p.amount_refunded >= p.amount);
+
+  const hasActivePayment = items.some(
+    (p) =>
+      (p.status === 'captured' || p.status === 'authorized') &&
+      !isPaymentFullyRefunded(p)
+  );
+
+  if (hasActivePayment) return false;
+  return items.some((p) => isPaymentFullyRefunded(p));
+}
+
+function isMatchingSessionOrder(order: {
+  receipt?: string;
+  notes?: Record<string, string | number | null | undefined>;
+}): boolean {
+  const productNote = String(order.notes?.product || '').trim();
+  const receipt = String(order.receipt || '').trim();
+  return (
+    productNote === SESSION_PRODUCT_NAME ||
+    receipt.startsWith(SESSION_RECEIPT_PREFIX)
+  );
+}
+
+async function fetchSessionPaidSeatCountFromRazorpay(): Promise<number> {
+  const razorpay = getRazorpayClient();
+  const excludedOrderIds = getExcludedOrderIds();
+  let paidCount = 0;
+  let excludedCount = 0;
+  let refundedCount = 0;
+  let skip = 0;
+
+  while (skip <= MAX_RAZORPAY_SKIP) {
+    const response = await razorpay.orders.all({
+      from: SESSION_ORDERS_FROM_UNIX,
+      count: RAZORPAY_PAGE_SIZE,
+      skip,
+      'expand[]': 'payments',
+    });
+    const items = Array.isArray(response?.items) ? response.items : [];
+
+    for (const order of items) {
+      if (order.status !== 'paid' || !isMatchingSessionOrder(order)) {
+        continue;
+      }
+      if (excludedOrderIds.has(order.id)) {
+        excludedCount += 1;
+        continue;
+      }
+      if (isOrderFullyRefunded(order)) {
+        refundedCount += 1;
+        continue;
+      }
+      paidCount += 1;
+    }
+
+    if (items.length < RAZORPAY_PAGE_SIZE) {
+      break;
+    }
+    skip += RAZORPAY_PAGE_SIZE;
+  }
+
+  console.log(
+    `[AI Growth Session] Razorpay paidCount=${paidCount} (excluded=${excludedCount}, refunded=${refundedCount})`
+  );
+
+  return paidCount;
+}
+
+export async function getSessionPaidSeatCount(
+  options: { bypassCache?: boolean } = {}
+): Promise<number> {
+  const now = Date.now();
+  if (
+    !options.bypassCache &&
+    cachedPaidSeatCount &&
+    now - cachedPaidSeatCount.fetchedAt < PRICING_CACHE_TTL_MS
+  ) {
+    return cachedPaidSeatCount.count;
+  }
+
+  if (!options.bypassCache && inFlightPaidSeatCount) {
+    return inFlightPaidSeatCount;
+  }
+
+  const fetchPromise = fetchSessionPaidSeatCountFromRazorpay()
+    .then((count) => {
+      cachedPaidSeatCount = { count, fetchedAt: Date.now() };
+      return count;
+    })
+    .catch((err) => {
+      console.error(
+        '[AI Growth Session] Failed to fetch paid seat count from Razorpay:',
+        (err as Error)?.message || err
+      );
+      return cachedPaidSeatCount?.count ?? 0;
+    })
+    .finally(() => {
+      if (inFlightPaidSeatCount === fetchPromise) {
+        inFlightPaidSeatCount = null;
+      }
+    });
+
+  if (!options.bypassCache) {
+    inFlightPaidSeatCount = fetchPromise;
+  }
+
+  return fetchPromise;
+}
+
+export async function getSessionPricingState(
+  options: { bypassCache?: boolean } = {}
+): Promise<{
+  priceInr: number;
+  paidCount: number;
+  isEarlyBird: boolean;
+}> {
+  const limit = getEarlyBirdSeatLimit();
+
+  // Manual env override: if explicitly set to 999, always charge regular price
+  const envPrice = Number(process.env.SESSION_TICKET_PRICE_INR || 0);
+  if (envPrice === REGULAR_PRICE_INR) {
+    return {
+      priceInr: REGULAR_PRICE_INR,
+      paidCount: limit,
+      isEarlyBird: false,
+    };
+  }
+
+  const paidCount = await getSessionPaidSeatCount(options);
+  const priceInr = paidCount >= limit ? REGULAR_PRICE_INR : EARLY_BIRD_PRICE_INR;
+
+  console.log(
+    `[AI Growth Session] Pricing resolved: paidCount=${paidCount}, limit=${limit}, price=₹${priceInr}`
+  );
+
+  return {
+    priceInr,
+    paidCount,
+    isEarlyBird: priceInr === EARLY_BIRD_PRICE_INR,
+  };
 }
 
 export function formatSessionPhone(phone: string): string {
