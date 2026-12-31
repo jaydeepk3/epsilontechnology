@@ -2,6 +2,8 @@ import { Metadata } from 'next';
 import { Noto_Sans_Gujarati } from 'next/font/google';
 import { AiGrowthSessionClient } from '@/components/session/AiGrowthSessionClient';
 
+export const dynamic = 'force-dynamic';
+
 const notoGujarati = Noto_Sans_Gujarati({
   subsets: ['gujarati'],
   weight: ['400', '500', '600', '700'],
@@ -61,12 +63,19 @@ const eventJsonLd = {
 export default function AiGrowthSessionPage() {
   const envPrice = Number(process.env.SESSION_TICKET_PRICE_INR || 499);
   const activePrice = envPrice === 999 ? 999 : 499;
+  const dynamicEventJsonLd = {
+    ...eventJsonLd,
+    offers: {
+      ...eventJsonLd.offers,
+      price: String(activePrice),
+    },
+  };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(dynamicEventJsonLd) }}
       />
       <AiGrowthSessionClient
         gujaratiFontClass={`${notoGujarati.className} ${notoGujarati.variable}`}

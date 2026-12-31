@@ -23,6 +23,12 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { trackConversionEvent } from '@/lib/tracking';
+import { trackMetaCapiEvent } from '@/lib/meta-capi';
+import {
+  loadRazorpayScript,
+  openRazorpayCheckout,
+  type RazorpaySuccessResponse,
+} from '@/lib/razorpayCheckout';
 
 const EARLY_BIRD_PRICE = 499;
 const REGULAR_PRICE = 999;
@@ -216,8 +222,13 @@ interface RegistrationResult {
   fullName: string;
   contactNumber: string;
   businessName: string;
+  amountInr: number;
+  orderId: string;
+  paymentId: string;
   templateSent: boolean;
 }
+
+type PaymentStage = 'idle' | 'creating_order' | 'awaiting_payment' | 'verifying';
 
 function getCookie(name: string): string {
   if (typeof document === 'undefined') return '';
@@ -321,7 +332,8 @@ export function AiGrowthSessionClient({
   const [businessName, setBusinessName] = useState('');
   const [websiteTrap, setWebsiteTrap] = useState('');
 
-  const [submitting, setSubmitting] = useState(false);
+  const [paymentStage, setPaymentStage] = useState<PaymentStage>('idle');
+  const submitting = paymentStage !== 'idle';
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState<RegistrationResult | null>(null);
   const [activeYouTubeId, setActiveYouTubeId] = useState<string | null>(null);
@@ -340,6 +352,7 @@ export function AiGrowthSessionClient({
     startScrollLeft: 0,
     hasDragged: false,
   });
+  const paymentSucceededRef = useRef(false);
 
   const pauseYouTubeIframe = useCallback((videoId: string) => {
     const iframe = ytIframeRefs.current[videoId];
@@ -534,6 +547,7 @@ export function AiGrowthSessionClient({
     setContactNumber('');
     setBusinessName('');
     setErrorMsg('');
+    setPaymentStage('idle');
     setResult(null);
   };
 
@@ -558,57 +572,179 @@ export function AiGrowthSessionClient({
       return;
     }
 
-    setSubmitting(true);
+    setPaymentStage('creating_order');
+    paymentSucceededRef.current = false;
 
     try {
       const params = new URLSearchParams(window.location.search);
       const eventId = `AGS-${Date.now().toString(36).toUpperCase()}`;
+      const utmSource = params.get('utm_source') || '';
+      const utmMedium = params.get('utm_medium') || '';
+      const utmCampaign = params.get('utm_campaign') || '';
+      const fbclid = params.get('fbclid') || '';
+      const fbp = getCookie('_fbp');
+      const fbc = getCookie('_fbc');
 
-      const res = await fetch('/api/ai-growth-session/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: trimmedName,
-          contactNumber: digitsOnly,
-          businessName: trimmedBusiness,
-          websiteTrap,
-          eventId,
-          utm_source: params.get('utm_source') || '',
-          utm_medium: params.get('utm_medium') || '',
-          utm_campaign: params.get('utm_campaign') || '',
-          fbclid: params.get('fbclid') || '',
-          fbp: getCookie('_fbp'),
-          fbc: getCookie('_fbc'),
+      // Load Razorpay Checkout.js and create server-side order in parallel
+      const [scriptLoaded, orderRes] = await Promise.all([
+        loadRazorpayScript(),
+        fetch('/api/ai-growth-session/create-order/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: trimmedName,
+            contactNumber: digitsOnly,
+            businessName: trimmedBusiness,
+            websiteTrap,
+            eventId,
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign,
+            fbclid,
+            fbp,
+            fbc,
+          }),
         }),
-      });
+      ]);
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.status !== 'success') {
-        throw new Error(data.message || 'Registration failed. Please try again.');
+      const orderData = await orderRes.json().catch(() => ({}));
+      if (!orderRes.ok || orderData.status !== 'success') {
+        throw new Error(
+          orderData.message || 'Could not initialize payment. Please try again.'
+        );
       }
 
-      setResult({
-        registrationId: data.registrationId || eventId,
-        fullName: trimmedName,
-        contactNumber: digitsOnly,
-        businessName: trimmedBusiness,
-        templateSent: Boolean(data.templateSent),
-      });
+      if (!scriptLoaded || !window.Razorpay) {
+        throw new Error(
+          'Failed to load Razorpay Checkout. Please check your internet connection and try again.'
+        );
+      }
 
-      trackConversionEvent('contact_form_submit', {
-        form_name: 'ai_growth_session_junagadh',
-        value: activePrice,
+      const keyId = orderData.key_id as string | undefined;
+      const order = orderData.order as
+        | { id: string; amount: number; currency: string }
+        | undefined;
+      const serverAmountInr = Number(orderData.amountInr) || activePrice;
+      const registrationId = String(orderData.registrationId || eventId);
+
+      if (!keyId || !order?.id) {
+        throw new Error('Invalid Razorpay order response from server.');
+      }
+
+      trackConversionEvent('plan_selected', {
+        plan_name: 'AI Growth Session Junagadh',
+        value: serverAmountInr,
         currency: 'INR',
-        event_id: data.registrationId || eventId,
       });
 
-      document
-        .getElementById('register-form')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setPaymentStage('awaiting_payment');
+
+      openRazorpayCheckout({
+        keyId,
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency || 'INR',
+        name: 'Epsilon Technology',
+        description: `AI Growth Session — 23 Jan 2027, Junagadh (₹${serverAmountInr})`,
+        prefill: {
+          name: orderData.prefill?.name || trimmedName,
+          contact: orderData.prefill?.contact || digitsOnly,
+        },
+        themeColor: '#EA580C',
+        onDismiss: () => {
+          if (paymentSucceededRef.current) return;
+          setPaymentStage('idle');
+          setErrorMsg(
+            'Payment cancelled. No amount was deducted — click again whenever you are ready.'
+          );
+        },
+        onFailure: (paymentErr) => {
+          if (paymentSucceededRef.current) return;
+          setPaymentStage('idle');
+          setErrorMsg(paymentErr.message || 'Payment failed. Please try again.');
+        },
+        onSuccess: async (paymentResponse: RazorpaySuccessResponse) => {
+          paymentSucceededRef.current = true;
+          setPaymentStage('verifying');
+          setErrorMsg('');
+          try {
+            const verifyRes = await fetch('/api/ai-growth-session/verify-payment/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: paymentResponse.razorpay_order_id,
+                razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                razorpay_signature: paymentResponse.razorpay_signature,
+                fullName: trimmedName,
+                contactNumber: digitsOnly,
+                businessName: trimmedBusiness,
+                eventId: registrationId,
+                utm_source: utmSource,
+                utm_medium: utmMedium,
+                utm_campaign: utmCampaign,
+                fbclid,
+                fbp,
+                fbc,
+              }),
+            });
+
+            const verifyData = await verifyRes.json().catch(() => ({}));
+            if (!verifyRes.ok || verifyData.status !== 'success') {
+              throw new Error(
+                verifyData.message ||
+                  'Could not verify payment. If amount was deducted, please WhatsApp us with your payment ID.'
+              );
+            }
+
+            const finalRegId = String(verifyData.registrationId || registrationId);
+            const finalAmountInr = Number(verifyData.amountInr) || serverAmountInr;
+            const finalPaymentId = String(
+              verifyData.paymentId || paymentResponse.razorpay_payment_id
+            );
+
+            setResult({
+              registrationId: finalRegId,
+              fullName: verifyData.fullName || trimmedName,
+              contactNumber: verifyData.contactNumber || digitsOnly,
+              businessName: verifyData.businessName || trimmedBusiness,
+              amountInr: finalAmountInr,
+              orderId: verifyData.orderId || paymentResponse.razorpay_order_id,
+              paymentId: finalPaymentId,
+              templateSent: Boolean(verifyData.templateSent),
+            });
+
+            trackMetaCapiEvent({
+              eventName: 'Purchase',
+              eventId: finalRegId,
+              user: {
+                phone: digitsOnly,
+                firstName: trimmedName.split(/\s+/)[0] || '',
+              },
+              customData: {
+                content_name: 'AI Growth Session Ticket',
+                transaction_id: finalPaymentId,
+                order_id: paymentResponse.razorpay_order_id,
+                value: finalAmountInr,
+                currency: 'INR',
+              },
+            });
+
+            setPaymentStage('idle');
+            document
+              .getElementById('register-form')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (verifyErr) {
+            setPaymentStage('idle');
+            setErrorMsg(
+              (verifyErr as Error).message ||
+                'Payment verification failed. Please WhatsApp us with your payment screenshot.'
+            );
+          }
+        },
+      });
     } catch (err) {
+      setPaymentStage('idle');
       setErrorMsg((err as Error).message || 'Something went wrong. Please try again.');
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -670,10 +806,11 @@ export function AiGrowthSessionClient({
                 </h2>
               </div>
               <div className="text-right shrink-0">
-                <span className="inline-block px-3 py-1 rounded-full bg-[#EA580C] text-white text-[10px] font-extrabold uppercase tracking-wider">
-                  Registered
+                <span className="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  Paid ₹{result.amountInr} · Confirmed
                 </span>
                 <p className="font-mono text-xs text-slate-300 mt-1.5">{result.registrationId}</p>
+                <p className="font-mono text-[10px] text-slate-400 mt-0.5">{result.paymentId}</p>
               </div>
             </div>
 
@@ -934,13 +1071,13 @@ export function AiGrowthSessionClient({
                         </div>
                         <div>
                           <p className="text-[10.5px] font-extrabold uppercase tracking-[0.16em]">
-                            Seat Reserved
+                            Payment Verified · Seat Confirmed
                           </p>
                           <h3
                             className="text-xl font-bold text-[#0B1F3A]"
                             style={GUJ_HEADING_STYLE}
                           >
-                            રજિસ્ટ્રેશન સફળ!
+                            તમારી સીટ બુક થઈ ગઈ છે!
                           </h3>
                         </div>
                       </div>
@@ -963,7 +1100,7 @@ export function AiGrowthSessionClient({
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 text-xs mb-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs mb-4">
                           <div>
                             <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
                               Date &amp; Time
@@ -978,6 +1115,17 @@ export function AiGrowthSessionClient({
                             </p>
                             <p className="font-bold text-[#0B1F3A] mt-0.5">
                               Sarovar Portico, Junagadh
+                            </p>
+                          </div>
+                          <div className="col-span-2 sm:col-span-1">
+                            <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                              Payment
+                            </p>
+                            <p className="font-bold text-emerald-700 mt-0.5">
+                              ₹{result.amountInr} Paid
+                            </p>
+                            <p className="font-mono text-[10px] text-slate-500 truncate">
+                              {result.paymentId}
                             </p>
                           </div>
                         </div>
@@ -1112,14 +1260,24 @@ export function AiGrowthSessionClient({
                         disabled={submitting}
                         className="w-full h-12 px-6 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] disabled:opacity-70 text-white font-extrabold text-sm sm:text-base shadow-[0_10px_24px_rgba(234,88,12,0.32)] transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                       >
-                        {submitting ? (
+                        {paymentStage === 'creating_order' ? (
                           <>
                             <Loader2 size={18} className="animate-spin" />
-                            Submitting...
+                            Opening Secure Payment...
+                          </>
+                        ) : paymentStage === 'awaiting_payment' ? (
+                          <>
+                            <Loader2 size={18} className="animate-spin" />
+                            Complete Payment in Razorpay...
+                          </>
+                        ) : paymentStage === 'verifying' ? (
+                          <>
+                            <Loader2 size={18} className="animate-spin" />
+                            Verifying Payment...
                           </>
                         ) : (
                           <>
-                            Reserve My Seat Now
+                            Pay ₹{activePrice} &amp; Reserve Seat
                             <ArrowRight size={17} />
                           </>
                         )}
@@ -1128,7 +1286,7 @@ export function AiGrowthSessionClient({
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-slate-500">
                         <span className="inline-flex items-center gap-1.5">
                           <ShieldCheck size={14} className="text-emerald-600 shrink-0" />
-                          Instant WhatsApp confirmation
+                          Secured by Razorpay · UPI, Card &amp; NetBanking
                         </span>
                         <a
                           href="https://wa.me/917359315576?text=Hi%2C%20I%20have%20a%20question%20about%20the%20AI%20Growth%20Session."
