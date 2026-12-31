@@ -21,6 +21,7 @@ import {
   Play,
   ChevronLeft,
   ChevronRight,
+  Star,
 } from 'lucide-react';
 import { trackConversionEvent } from '@/lib/tracking';
 import { trackMetaCapiEvent } from '@/lib/meta-capi';
@@ -29,6 +30,65 @@ import {
   openRazorpayCheckout,
   type RazorpaySuccessResponse,
 } from '@/lib/razorpayCheckout';
+
+type GoogleReview = {
+  name: string;
+  date: string;
+  text: string;
+};
+
+const GOOGLE_REVIEWS: GoogleReview[] = [
+  {
+    name: 'Devam Dave',
+    date: '2 Dec 2025',
+    text: "Mr Jaydeep is well experience in Degital marketing . Shreeji Multispecialty hospital tie up with Epsilon for last couple of years. He help us in patient's foot fall. Highly recommend for social media & Website development 👍🏻",
+  },
+  {
+    name: 'Dr Dharmesh',
+    date: '2 Dec 2025',
+    text: 'Expert and easy to work with. Thoroughly enjoyed working with Mr Jaydeep and team.',
+  },
+  {
+    name: 'Dr VORA',
+    date: '2 Dec 2025',
+    text: 'Excellent work. Working with this guys for 2 years.',
+  },
+  {
+    name: 'healthcare physiotherapy clinic',
+    date: '1 Feb 2025',
+    text: "I went forward with online marketing for my clinic. I received a very great experience with the services provided by epislon's team. They provided very accurate approach and also gave good ideas and Guida for how to go forward and achieving best deals. Thank you so much jaydeepbhai and team.",
+  },
+  {
+    name: 'dr.hiral',
+    date: '29 Jan 2025',
+    text: "Epsilon Technology is a one-stop solution for all digital marketing needs. From managing our social media to providing bulk WhatsApp and email tools, they've helped our business scale like never before. Their attention to detail and results-oriented approach set them apart from other companies. Plus, the team is friendly, professional, and always willing to go the extra mile. Highly recommend them for businesses of any size!",
+  },
+  {
+    name: 'Janvi',
+    date: '28 Jan 2025',
+    text: "Exceptional Website Development Service Epsilon Technology has truly exceeded our expectations with their website development services. They created a sleek, modern, and fully responsive website tailored perfectly to our business needs. The design is visually stunning, and the user experience is seamless across all devices. Their team was attentive, communicative, and proactive throughout the entire process, ensuring every detail was addressed. The website not only looks amazing but also loads quickly and is optimized for search engines. If you're looking for professional website development that drives results, Epsilon Technology is the partner you need! Highly recommended!",
+  },
+  {
+    name: 'JAYESH MALAM',
+    date: '2 Dec 2025',
+    text: 'Great experience! The team is creative, responsive, and truly cares about helping businesses grow online.',
+  },
+  {
+    name: 'Ronak Vasani',
+    date: '2 Dec 2025',
+    text: 'Very nice work. First they understand your requirement and provide you the tailor made solutions. Its really very useful with Excellence knowledge by the owner Mr.Jaydeep Katariya and service delevered timing is the best.',
+  },
+  {
+    name: 'rathod jaydeep',
+    date: '2 Dec 2025',
+    text: "I've worked with many agencies, but this digital marketing company genuinely stands out. They understood my needs, delivered fast, communicated clearly, and most importantly—gave real, measurable results. My leads, engagement, and visibility have all improved noticeably. Highly recommended!",
+  },
+  {
+    name: 'Mayur Panchal',
+    date: '2 Dec 2025',
+    text: 'My experience with Epsilon Digital Marketing has been outstanding. Their team has a deep understanding of SEO, social media marketing, and digital strategy. They took the time to understand our business goals and delivered a customized marketing plan that produced real results. Communication has always been smooth, and the team is very professional, friendly, and prompt in their support. I would highly recommend Epsilon Digital Marketing to anyone looking for reliable and result-driven digital marketing services.',
+  },
+];
 
 const EARLY_BIRD_PRICE = 499;
 const REGULAR_PRICE = 999;
@@ -353,6 +413,8 @@ export function AiGrowthSessionClient({
     hasDragged: false,
   });
   const paymentSucceededRef = useRef(false);
+
+  const [showAllGoogleReviews, setShowAllGoogleReviews] = useState(false);
 
   const pauseYouTubeIframe = useCallback((videoId: string) => {
     const iframe = ytIframeRefs.current[videoId];
@@ -961,10 +1023,16 @@ export function AiGrowthSessionClient({
 
             {/* ── RIGHT COLUMN: BOLD HEADLINE + CRISP HIGH-CONTRAST REGISTRATION CARD ── */}
             <div className="lg:col-span-7">
-              {/* Sharp Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B1F3A] text-white text-[11px] font-bold tracking-wide mb-4 shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-orange-500" />
-                <span>Live Business Session · Junagadh</span>
+              {/* Sharp Badges */}
+              <div className="flex flex-wrap items-center gap-2.5 mb-4">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0B1F3A] text-white text-[11px] font-bold tracking-wide shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-orange-500" />
+                  <span>Live Business Session · Junagadh</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-300 text-[#C2410C] text-[11px] font-extrabold tracking-wide shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-[#EA580C] animate-pulse" />
+                  <span>Limited Seats Only · 30 Business Owners</span>
+                </div>
               </div>
 
               {/* Single-Line Crisp Gujarati Headline */}
@@ -977,12 +1045,26 @@ export function AiGrowthSessionClient({
               </h1>
 
               <p
-                className="text-[15px] sm:text-base text-[#334155] leading-[1.75] max-w-xl mb-5"
+                className="text-[15px] sm:text-base text-[#334155] leading-[1.75] max-w-xl mb-4"
                 style={GUJ_BODY_STYLE}
               >
-                Meta Ads, Practical AI, WhatsApp AI Chatbot અને Automation — real-world live demo
-                સાથે 2 કલાકનું interactive session.
+                તમારા બિઝનેસ માટે Meta Ads, Google My Business (SEO &amp; AEO), Practical AI,
+                WhatsApp AI Chatbot અને Automation દ્વારા વધુ leads અને sales કેવી રીતે લાવવા —
+                real-world live demo અને Q&amp;A સાથે 2 કલાકનું practical business session.
               </p>
+
+              <div
+                className="inline-flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#0B1F3A] text-[13px] sm:text-[13.5px] leading-[1.6] max-w-xl mb-5"
+                style={GUJ_BODY_STYLE}
+              >
+                <CheckCircle2 size={17} className="text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-emerald-800">Free Additional Bonus:</strong> Session પૂર્ણ
+                  થયા પછી <strong>Jaydeep Kataria</strong> સાથે{' '}
+                  <strong>1-to-1 Business Discussion</strong> — તમારા business નું live diagnosis અને
+                  custom solution બિલકુલ ફ્રી.
+                </span>
+              </div>
 
               {/* Luma-Style Date & Venue Tiles */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
@@ -1079,6 +1161,18 @@ export function AiGrowthSessionClient({
                     </div>
                   </div>
                 </div>
+
+                {/* Limited Seats Urgency Strip */}
+                {!result && (
+                  <div className="bg-orange-50 border-b border-orange-200 px-6 py-2.5 flex items-center justify-between gap-2 text-[12px] font-bold text-[#9A3412]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users size={14} className="text-[#EA580C] shrink-0" />
+                      <span>
+                        Limited Seats Only — Strictly 30 Business Owners (First 10 at ₹499)
+                      </span>
+                    </span>
+                  </div>
+                )}
 
                 {/* Pure Crisp White Form Body */}
                 <div className="p-6">
@@ -1401,9 +1495,10 @@ export function AiGrowthSessionClient({
             {/* Bold Dark Navy CTA Card */}
             <div className="lg:col-span-2 rounded-2xl bg-[#0B1F3A] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 shadow-lg">
               <div className="max-w-lg">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.18em] text-orange-400 mb-3">
-                  Limited 30 Business Owners
-                </p>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-orange-300 mb-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
+                  Limited Seats Only · Max 30 Business Owners
+                </span>
                 <h3 className="text-2xl font-extrabold leading-snug mb-2">
                   {isEarlyBird ? 'First 10 Seats: ₹499' : 'Regular Ticket: ₹999'}
                 </h3>
@@ -1411,14 +1506,20 @@ export function AiGrowthSessionClient({
                   {isEarlyBird ? (
                     <>
                       After 10 seats, regular ticket price is{' '}
-                      <strong className="text-white">₹999</strong>. Breakfast &amp; live Q&amp;A
-                      included.
+                      <strong className="text-white">₹999</strong>. Breakfast, live Q&amp;A &amp;{' '}
+                      <strong className="text-orange-300">
+                        free 1-to-1 business diagnosis &amp; solution with Jaydeep Kataria
+                      </strong>{' '}
+                      after the session included.
                     </>
                   ) : (
                     <>
                       First 10 Early Bird seats are filled. Regular ticket price is{' '}
-                      <strong className="text-white">₹999</strong>. Breakfast &amp; live Q&amp;A
-                      included.
+                      <strong className="text-white">₹999</strong>. Breakfast, live Q&amp;A &amp;{' '}
+                      <strong className="text-orange-300">
+                        free 1-to-1 business diagnosis &amp; solution with Jaydeep Kataria
+                      </strong>{' '}
+                      after the session included.
                     </>
                   )}
                 </p>
@@ -1630,6 +1731,73 @@ export function AiGrowthSessionClient({
                 className="sm:hidden w-9 h-9 rounded-full bg-white border border-slate-200 text-[#0B1F3A] disabled:opacity-30 flex items-center justify-center shadow-sm cursor-pointer"
               >
                 <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ─── 4B. VERIFIED GOOGLE REVIEWS (5.0 ★) ─── */}
+      <section className="no-print py-14 sm:py-16 bg-slate-50 border-t border-slate-200">
+        <div className="container mx-auto px-4 sm:px-6 max-w-[1260px]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider mb-3">
+                <Star size={12} className="fill-emerald-600 text-emerald-600" />
+                5.0 ★ Google Reviews
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] tracking-tight">
+                What Business Owners &amp; Doctors Say
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium">
+              Verified 5.0-star client reviews on Google
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {(showAllGoogleReviews ? GOOGLE_REVIEWS : GOOGLE_REVIEWS.slice(0, 6)).map((rev) => (
+              <div
+                key={rev.name}
+                className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-1 text-amber-500">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} size={14} className="fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold">
+                      5.0 ★
+                    </span>
+                  </div>
+                  <p className="text-[13.5px] sm:text-sm text-slate-700 leading-relaxed mb-4">
+                    “{rev.text}”
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-sm font-extrabold text-[#0B1F3A] truncate">
+                    {rev.name}
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-400 shrink-0">
+                    {rev.date}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {GOOGLE_REVIEWS.length > 6 && (
+            <div className="mt-7 text-center">
+              <button
+                type="button"
+                onClick={() => setShowAllGoogleReviews((v) => !v)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#0B1F3A] text-[#0B1F3A] font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
+              >
+                {showAllGoogleReviews
+                  ? 'Show Fewer Reviews'
+                  : `View All ${GOOGLE_REVIEWS.length} Google Reviews`}
               </button>
             </div>
           )}
