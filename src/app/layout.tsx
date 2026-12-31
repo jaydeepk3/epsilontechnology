@@ -113,7 +113,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               t.src=v;s=b.getElementsByTagName(e)[0];
               s.parentNode.insertBefore(t,s)}(window, document,'script',
               'https://connect.facebook.net/en_US/fbevents.js');
-              fbq('init', '2199840834244597');
+              fbq('init', '2025769145496889');
               fbq('init', '1575709850775284');
               fbq('track', 'PageView');
             `,
@@ -124,7 +124,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             height="1"
             width="1"
             style={{ display: 'none' }}
-            src="https://www.facebook.com/tr?id=2199840834244597&ev=PageView&noscript=1"
+            src="https://www.facebook.com/tr?id=2025769145496889&ev=PageView&noscript=1"
             alt=""
           />
           <img

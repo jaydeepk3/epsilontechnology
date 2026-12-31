@@ -420,7 +420,7 @@ export async function dispatchPaidSessionConfirmation(
   const metaToken = process.env.META_CAPI_ACCESS_TOKEN || '';
   if (metaToken) {
     try {
-      const pixelId = process.env.META_PIXEL_ID || '2199840834244597';
+      const pixelId = process.env.META_PIXEL_ID || '2025769145496889';
       const capiUrl = `https://graph.facebook.com/v19.0/${pixelId}/events?access_token=${metaToken}`;
 
       const hashedPhone = crypto

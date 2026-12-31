@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { pushLeadToWhatsAppCrm } from '@/lib/whatsapp';
 
-const FB_PIXEL_ID = process.env.META_PIXEL_ID || '2199840834244597';
+const FB_PIXEL_ID = process.env.META_PIXEL_ID || '2025769145496889';
 const DEFAULT_ACCESS_TOKEN = process.env.META_CAPI_ACCESS_TOKEN || '';
 
 function hashData(value?: string | null): string | null {

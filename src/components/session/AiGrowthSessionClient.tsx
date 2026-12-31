@@ -31,6 +31,7 @@ import {
   type RazorpaySuccessResponse,
 } from '@/lib/razorpayCheckout';
 
+
 type GoogleReview = {
   name: string;
   date: string;
@@ -89,6 +90,7 @@ const GOOGLE_REVIEWS: GoogleReview[] = [
     text: 'My experience with Epsilon Digital Marketing has been outstanding. Their team has a deep understanding of SEO, social media marketing, and digital strategy. They took the time to understand our business goals and delivered a customized marketing plan that produced real results. Communication has always been smooth, and the team is very professional, friendly, and prompt in their support. I would highly recommend Epsilon Digital Marketing to anyone looking for reliable and result-driven digital marketing services.',
   },
 ];
+
 
 const EARLY_BIRD_PRICE = 499;
 const REGULAR_PRICE = 999;
@@ -342,9 +344,8 @@ function InstagramReelEmbed({ sourceUrl, label }: { sourceUrl: string; label: st
     document.body.appendChild(script);
   }, []);
 
-  const permalink = `${sourceUrl}${
-    sourceUrl.includes('?') ? '&' : '?'
-  }utm_source=ig_embed&utm_campaign=loading`;
+  const permalink = `${sourceUrl}${sourceUrl.includes('?') ? '&' : '?'
+    }utm_source=ig_embed&utm_campaign=loading`;
 
   return (
     <div className="w-full min-h-[460px] bg-white flex items-center justify-center">
@@ -402,6 +403,8 @@ export function AiGrowthSessionClient({
   const [activeSlide, setActiveSlide] = useState(0);
   const [maxSlide, setMaxSlide] = useState(REVIEW_VIDEOS.length - 1);
   const [isDraggingSlider, setIsDraggingSlider] = useState(false);
+  const [showAllGoogleReviews, setShowAllGoogleReviews] = useState(false);
+  const paymentSucceededRef = useRef(false);
   const reviewsScrollRef = useRef<HTMLDivElement>(null);
   const youtubeRevealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastActiveVideoRef = useRef<{ id: string; platform: 'youtube' | 'instagram' } | null>(null);
@@ -412,9 +415,6 @@ export function AiGrowthSessionClient({
     startScrollLeft: 0,
     hasDragged: false,
   });
-  const paymentSucceededRef = useRef(false);
-
-  const [showAllGoogleReviews, setShowAllGoogleReviews] = useState(false);
 
   const pauseYouTubeIframe = useCallback((videoId: string) => {
     const iframe = ytIframeRefs.current[videoId];
@@ -765,7 +765,7 @@ export function AiGrowthSessionClient({
             if (!verifyRes.ok || verifyData.status !== 'success') {
               throw new Error(
                 verifyData.message ||
-                  'Could not verify payment. If amount was deducted, please WhatsApp us with your payment ID.'
+                'Could not verify payment. If amount was deducted, please WhatsApp us with your payment ID.'
               );
             }
 
@@ -810,7 +810,7 @@ export function AiGrowthSessionClient({
             setPaymentStage('idle');
             setErrorMsg(
               (verifyErr as Error).message ||
-                'Payment verification failed. Please WhatsApp us with your payment screenshot.'
+              'Payment verification failed. Please WhatsApp us with your payment screenshot.'
             );
           }
         },
@@ -1124,16 +1124,14 @@ export function AiGrowthSessionClient({
                   {/* Crisp High-Contrast Price Blocks — NO strikethrough on ₹999 */}
                   <div className="flex items-center gap-2.5">
                     <div
-                      className={`px-3.5 py-2 rounded-xl text-center border ${
-                        isEarlyBird
+                      className={`px-3.5 py-2 rounded-xl text-center border ${isEarlyBird
                           ? 'bg-[#EA580C] border-orange-400 shadow-lg shadow-orange-600/30'
                           : 'bg-white/10 border-white/15'
-                      }`}
+                        }`}
                     >
                       <p
-                        className={`text-[9px] font-extrabold uppercase tracking-wider ${
-                          isEarlyBird ? 'text-orange-100' : 'text-slate-300'
-                        }`}
+                        className={`text-[9px] font-extrabold uppercase tracking-wider ${isEarlyBird ? 'text-orange-100' : 'text-slate-300'
+                          }`}
                       >
                         First 10
                       </p>
@@ -1142,16 +1140,14 @@ export function AiGrowthSessionClient({
                       </p>
                     </div>
                     <div
-                      className={`px-3.5 py-2 rounded-xl text-center border ${
-                        !isEarlyBird
+                      className={`px-3.5 py-2 rounded-xl text-center border ${!isEarlyBird
                           ? 'bg-[#EA580C] border-orange-400 shadow-lg shadow-orange-600/30'
                           : 'bg-white/10 border-white/20'
-                      }`}
+                        }`}
                     >
                       <p
-                        className={`text-[9px] font-extrabold uppercase tracking-wider ${
-                          !isEarlyBird ? 'text-orange-100' : 'text-slate-300'
-                        }`}
+                        className={`text-[9px] font-extrabold uppercase tracking-wider ${!isEarlyBird ? 'text-orange-100' : 'text-slate-300'
+                          }`}
                       >
                         After 10
                       </p>
@@ -1602,11 +1598,10 @@ export function AiGrowthSessionClient({
             onPointerLeave={handleSliderPointerUp}
             onPointerCancel={handleSliderPointerUp}
             onClickCapture={handleSliderClickCapture}
-            className={`flex items-start gap-4 sm:gap-5 overflow-x-auto pb-2 select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
-              isDraggingSlider
+            className={`flex items-start gap-4 sm:gap-5 overflow-x-auto pb-2 select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isDraggingSlider
                 ? 'cursor-grabbing snap-none'
                 : 'cursor-grab snap-x snap-mandatory scroll-smooth'
-            }`}
+              }`}
           >
             {REVIEW_VIDEOS.map((video) => {
               const isYouTube = video.platform === 'youtube';
@@ -1633,9 +1628,8 @@ export function AiGrowthSessionClient({
                             src={video.embedUrl}
                             title={video.label}
                             onLoad={() => handleYouTubeIframeLoad(video.id)}
-                            className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-300 ${
-                              isLoaded ? 'opacity-100' : 'opacity-0'
-                            }`}
+                            className={`absolute inset-0 w-full h-full border-0 transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'
+                              }`}
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                             allowFullScreen
                             referrerPolicy="strict-origin-when-cross-origin"
@@ -1644,9 +1638,8 @@ export function AiGrowthSessionClient({
 
                         {/* Thumbnail + smooth play/loading overlay prevents blue/black flash */}
                         <div
-                          className={`absolute inset-0 z-10 transition-opacity duration-300 ${
-                            isLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
-                          }`}
+                          className={`absolute inset-0 z-10 transition-opacity duration-300 ${isLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                            }`}
                         >
                           <button
                             type="button"
@@ -1714,11 +1707,10 @@ export function AiGrowthSessionClient({
                     aria-selected={activeSlide === idx}
                     aria-label={`Go to slide ${idx + 1}`}
                     onClick={() => scrollToSlide(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                      activeSlide === idx
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${activeSlide === idx
                         ? 'w-7 bg-[#EA580C]'
                         : 'w-2 bg-slate-300 hover:bg-slate-400'
-                    }`}
+                      }`}
                   />
                 ))}
               </div>
@@ -1814,11 +1806,10 @@ export function AiGrowthSessionClient({
             {TRUST_LOGOS.map((logo) => (
               <div
                 key={logo.name}
-                className={`rounded-2xl border p-2.5 sm:p-3 h-28 sm:h-32 flex items-center justify-center shadow-sm hover:shadow-md transition-all ${
-                  logo.darkBg
+                className={`rounded-2xl border p-2.5 sm:p-3 h-28 sm:h-32 flex items-center justify-center shadow-sm hover:shadow-md transition-all ${logo.darkBg
                     ? 'bg-black border-slate-800 hover:border-[#EA580C]/60'
                     : 'bg-white border-slate-200 hover:border-[#EA580C]/40'
-                }`}
+                  }`}
               >
                 <div className="relative w-full h-full">
                   <Image

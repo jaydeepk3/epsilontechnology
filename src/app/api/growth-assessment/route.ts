@@ -120,7 +120,7 @@ export async function POST(request: Request) {
       const ACCESS_TOKEN = process.env.META_CAPI_ACCESS_TOKEN || '';
       if (!ACCESS_TOKEN) return;
       try {
-        const FB_PIXEL_ID = process.env.META_PIXEL_ID || '2199840834244597';
+        const FB_PIXEL_ID = process.env.META_PIXEL_ID || '2025769145496889';
         const capiUrl = `https://graph.facebook.com/v19.0/${FB_PIXEL_ID}/events?access_token=${ACCESS_TOKEN}`;
 
         const hashedEmail = crypto
