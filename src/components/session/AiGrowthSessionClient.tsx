@@ -1747,13 +1747,19 @@ export function AiGrowthSessionClient({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {(showAllGoogleReviews ? GOOGLE_REVIEWS : GOOGLE_REVIEWS.slice(0, 6)).map((rev) => (
-              <div
-                key={rev.name}
-                className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
-              >
-                <div>
+          <div className="columns-1 md:columns-2 lg:columns-3 gap-4 sm:gap-5 space-y-4 sm:space-y-5">
+            {(showAllGoogleReviews ? GOOGLE_REVIEWS : GOOGLE_REVIEWS.slice(0, 6)).map((rev) => {
+              const initials = rev.name
+                .split(/[\s.]+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase() || '')
+                .join('');
+              return (
+                <div
+                  key={rev.name}
+                  className="break-inside-avoid rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all"
+                >
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-1 text-amber-500">
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -1767,17 +1773,22 @@ export function AiGrowthSessionClient({
                   <p className="text-[13.5px] sm:text-sm text-slate-700 leading-relaxed mb-4">
                     “{rev.text}”
                   </p>
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-7 h-7 rounded-full bg-[#0B1F3A] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                        {initials}
+                      </span>
+                      <span className="text-sm font-extrabold text-[#0B1F3A] truncate">
+                        {rev.name}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-medium text-slate-400 shrink-0">
+                      {rev.date}
+                    </span>
+                  </div>
                 </div>
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-sm font-extrabold text-[#0B1F3A] truncate">
-                    {rev.name}
-                  </span>
-                  <span className="text-[11px] font-medium text-slate-400 shrink-0">
-                    {rev.date}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {GOOGLE_REVIEWS.length > 6 && (
